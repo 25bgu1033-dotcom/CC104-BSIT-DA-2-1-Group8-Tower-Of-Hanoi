@@ -70,3 +70,15 @@ h1 {
 #message {
   color: #555;
 }
+
+#reset-btn {
+  margin-bottom: 10px;
+}
+
+#message.error {
+  color: red;
+}
+
+#message {
+  color: #555;
+}
