@@ -1,5 +1,5 @@
 // Tower of Hanoi
-// day 4
+// day 5 - drag and drop instead of click, click click was annoying
 
 (function () {
   var DISK_PIXEL_HEIGHT = 26;
@@ -14,8 +14,8 @@
   };
 
   var moveCount = 0;
-  var selected = null;
   var gameWon = false;
+  var drag = null; // info about the disk being dragged right now
 
   var $moveCount = $('#move-count');
   var $message = $('#message');
@@ -32,14 +32,20 @@
       var $container = $('#disks-' + id);
       $container.empty();
 
-      towers[id].forEach(function (size, index) {
-        // each disk is positioned from the bottom now (needed for animating later)
+      var stack = towers[id];
+      stack.forEach(function (size, index) {
         var bottom = BASE_OFFSET + index * (DISK_PIXEL_HEIGHT + DISK_GAP);
-        $('<div>')
+        var $disk = $('<div>')
           .addClass('disk size-' + size)
           .css('bottom', bottom + 'px')
-          .text(size)
-          .appendTo($container);
+          .text(size);
+
+        // only the top one can be grabbed
+        if (index === stack.length - 1) {
+          $disk.addClass('is-top');
+        }
+
+        $disk.appendTo($container);
       });
     });
 
@@ -53,11 +59,6 @@
   function attemptMove(fromId, toId) {
     var movingDisk = peek(fromId);
     var targetTop = peek(toId);
-
-    if (movingDisk === null) {
-      setMessage('Pillar ' + fromId + ' is empty.', 'error');
-      return;
-    }
 
     if (targetTop !== null && movingDisk > targetTop) {
       setMessage('A size ' + movingDisk + ' disk cannot rest on a smaller size ' + targetTop + ' disk.', 'error');
@@ -88,40 +89,105 @@
     towers = { A: [3, 2, 1], B: [], C: [] };
     moveCount = 0;
     gameWon = false;
-    selected = null;
-    $('.tower').removeClass('selected');
     $winBanner.prop('hidden', true);
-    setMessage('Click a pillar to pick up its top disk, then click where it should go.');
+    setMessage('Press and drag the top disk from Pillar A to another pillar.');
     render();
   }
 
-  $('.tower').on('click', function () {
-    if (gameWon) return;
+  // ---- dragging (mouse only for now) ----
 
-    var id = $(this).attr('data-tower');
+  function startDrag(e, towerId, diskEl) {
+    e.preventDefault();
 
-    if (selected === null) {
-      if (peek(id) === null) {
-        setMessage('Pillar ' + id + ' is empty.', 'error');
-        return;
+    var size = peek(towerId);
+
+    // floating copy of the disk that follows the mouse
+    var ghost = document.createElement('div');
+    ghost.className = 'disk size-' + size;
+    ghost.textContent = size;
+    ghost.style.position = 'fixed';
+    ghost.style.left = e.clientX + 'px';
+    ghost.style.top = e.clientY + 'px';
+    ghost.style.transform = 'translate(-50%, -50%)';
+    ghost.style.zIndex = '999';
+    ghost.style.pointerEvents = 'none'; // so elementFromPoint can see what's under it
+    document.body.appendChild(ghost);
+
+    drag = {
+      fromTower: towerId,
+      size: size,
+      diskEl: diskEl,
+      ghost: ghost,
+      overTower: null
+    };
+
+    diskEl.style.visibility = 'hidden';
+    setMessage('Holding disk ' + size + '. Drop it on a pillar.');
+
+    $(document).on('mousemove', onDragMove);
+    $(document).on('mouseup', onDragEnd);
+  }
+
+  function towerUnderPoint(x, y) {
+    var el = document.elementFromPoint(x, y);
+    var towerEl = el ? el.closest('.tower') : null;
+    return towerEl ? towerEl.getAttribute('data-tower') : null;
+  }
+
+  function onDragMove(e) {
+    if (!drag) return;
+
+    drag.ghost.style.left = e.clientX + 'px';
+    drag.ghost.style.top = e.clientY + 'px';
+
+    var towerId = towerUnderPoint(e.clientX, e.clientY);
+
+    if (towerId !== drag.overTower) {
+      $('.tower').removeClass('drag-over');
+      drag.overTower = towerId;
+      if (towerId) {
+        $('.tower[data-tower="' + towerId + '"]').addClass('drag-over');
       }
-      selected = id;
-      $(this).addClass('selected');
-      setMessage('Picked up disk ' + peek(id) + '. Now click a pillar to drop it.');
-    } else {
-      if (selected !== id) {
-        attemptMove(selected, id);
-      }
-      $('.tower').removeClass('selected');
-      selected = null;
     }
+  }
+
+  function onDragEnd(e) {
+    if (!drag) return;
+
+    $(document).off('mousemove', onDragMove);
+    $(document).off('mouseup', onDragEnd);
+
+    $('.tower').removeClass('drag-over');
+    drag.ghost.remove();
+    drag.diskEl.style.visibility = '';
+
+    var fromTower = drag.fromTower;
+    var toTower = drag.overTower;
+    drag = null;
+
+    console.log('dropped', fromTower, '->', toTower);
+
+    if (!toTower) {
+      setMessage('Press and drag the top disk from a pillar to move it.');
+      return;
+    }
+
+    attemptMove(fromTower, toTower);
+  }
+
+  $('.towers').on('mousedown', '.disk.is-top', function (e) {
+    var towerId = $(this).parent().attr('id').replace('disks-', '');
+    startDrag(e, towerId, this);
   });
 
   $('#reset-btn, #play-again-btn').on('click', resetGame);
 
   render();
 
-  // TODO: message text changing length makes the whole layout jump
-  // TODO: clicking twice is annoying, try drag and drop instead
-  // TODO: intro screen with our names
+  // TODO: doesn't work on my phone at all (touch)
+  // TODO: disk jumps to the middle of the cursor when I grab it by the edge
+  // TODO: dropping on the same pillar counts as a move?? check
+  // TODO: can still drag after winning, I removed the check by accident
+  // TODO: let go of the mouse outside the window -> ghost gets stuck
+  // TODO: red highlight if the move isn't allowed
 })();
