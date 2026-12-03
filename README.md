@@ -7,3 +7,5 @@ Day 2: commited html and js files. Click to move, simple instruction, and counte
 Day 3: commited html and js files. Fixed the backwards disk rule, fixed empty-tower bug, added reset function, win check, error messages, added a reset button and a move target display. Css style applied.
 
 Day 4: gave the game a full visual redesign (phone-frame look, scenery, new UI panels) and replaced the alert-based win popup with a proper win banner, while fixing the post-win lockout and reset bugs. Css style applied, a bit late.
+
+Day 5: implemented Drag and drop. game on phone stil doesn't work and other noteable bugs. 
