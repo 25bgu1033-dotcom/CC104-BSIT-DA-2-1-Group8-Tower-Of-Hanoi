@@ -1,46 +1,50 @@
 // Tower of Hanoi
-// day 5 - drag and drop instead of click, click click was annoying
+// day 6 - pointer events (works on phone now!), highlights, intro screen
+
+// each pillar is an array (stack). last item = top disk
+// 3 = biggest, 1 = smallest
 
 (function () {
-  var DISK_PIXEL_HEIGHT = 26;
-  var DISK_GAP = 4;
-  var BASE_OFFSET = 4;
+  const DISK_PIXEL_HEIGHT = 26;
+  const DISK_GAP = 4;
+  const BASE_OFFSET = 4; // small clearance above the .disks container's own bottom edge
 
-  // each pillar is a stack (array), last item = top disk
-  var towers = {
+  // Initial state: all three disks on Pillar A, largest at the bottom.
+  let towers = {
     A: [3, 2, 1],
     B: [],
     C: []
   };
 
-  var moveCount = 0;
-  var gameWon = false;
-  var drag = null; // info about the disk being dragged right now
+  let moveCount = 0;
+  let gameWon = false;
+  let drag = null;   // active drag state (pointerId, fromTower, size, diskEl, ghost, offsets...), or null
 
-  var $moveCount = $('#move-count');
-  var $message = $('#message');
-  var $winBanner = $('#win-banner');
-  var $finalMoves = $('#final-moves');
+  const $moveCount = $('#move-count');
+  const $message = $('#message');
+  const $winBanner = $('#win-banner');
+  const $finalMoves = $('#final-moves');
 
+  // look at the top disk of a pillar without removing it
   function peek(towerId) {
-    var stack = towers[towerId];
+    const stack = towers[towerId];
     return stack.length ? stack[stack.length - 1] : null;
   }
 
   function render() {
     ['A', 'B', 'C'].forEach(function (id) {
-      var $container = $('#disks-' + id);
+      const $container = $('#disks-' + id);
       $container.empty();
 
-      var stack = towers[id];
+      const stack = towers[id];
       stack.forEach(function (size, index) {
-        var bottom = BASE_OFFSET + index * (DISK_PIXEL_HEIGHT + DISK_GAP);
-        var $disk = $('<div>')
+        const bottom = BASE_OFFSET + index * (DISK_PIXEL_HEIGHT + DISK_GAP);
+        const $disk = $('<div>')
           .addClass('disk size-' + size)
           .css('bottom', bottom + 'px')
           .text(size);
 
-        // only the top one can be grabbed
+        // Only the top disk of a pillar is grabbable.
         if (index === stack.length - 1) {
           $disk.addClass('is-top');
         }
@@ -56,16 +60,24 @@
     $message.text(text).removeClass('error success').addClass(type || '');
   }
 
+  function clearTowerHighlights() {
+    $('.tower').removeClass('drag-over drag-invalid');
+  }
+
+  // move is only ok if the target is empty or its top disk is bigger
   function attemptMove(fromId, toId) {
-    var movingDisk = peek(fromId);
-    var targetTop = peek(toId);
+    const movingDisk = peek(fromId);
+    const targetTop = peek(toId);
 
     if (targetTop !== null && movingDisk > targetTop) {
-      setMessage('A size ' + movingDisk + ' disk cannot rest on a smaller size ' + targetTop + ' disk.', 'error');
+      setMessage(
+        'A size ' + movingDisk + ' disk cannot rest on a smaller size ' + targetTop + ' disk.',
+        'error'
+      );
       return;
     }
 
-    var disk = towers[fromId].pop();
+    const disk = towers[fromId].pop();
     towers[toId].push(disk);
     moveCount++;
 
@@ -94,78 +106,98 @@
     render();
   }
 
-  // ---- dragging (mouse only for now) ----
+  // ---- dragging, pointer events so mouse + touch both work ----
 
-  function startDrag(e, towerId, diskEl) {
-    e.preventDefault();
+  function startDrag(nativeEvent, towerId, diskEl) {
+    if (gameWon || drag) return;
 
-    var size = peek(towerId);
+    nativeEvent.preventDefault();
 
-    // floating copy of the disk that follows the mouse
-    var ghost = document.createElement('div');
+    const size = towers[towerId][towers[towerId].length - 1];
+    const rect = diskEl.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const ghost = document.createElement('div');
     ghost.className = 'disk size-' + size;
     ghost.textContent = size;
     ghost.style.position = 'fixed';
-    ghost.style.left = e.clientX + 'px';
-    ghost.style.top = e.clientY + 'px';
-    ghost.style.transform = 'translate(-50%, -50%)';
+    ghost.style.left = centerX + 'px';
+    ghost.style.top = centerY + 'px';
+    ghost.style.margin = '0';
+    ghost.style.transform = 'translate(-50%, -50%) scale(1.06)';
+    ghost.style.boxShadow = '0 10px 22px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.35)';
     ghost.style.zIndex = '999';
-    ghost.style.pointerEvents = 'none'; // so elementFromPoint can see what's under it
+    ghost.style.pointerEvents = 'none';
     document.body.appendChild(ghost);
 
     drag = {
+      pointerId: nativeEvent.pointerId,
       fromTower: towerId,
       size: size,
       diskEl: diskEl,
       ghost: ghost,
+      offsetX: nativeEvent.clientX - centerX,
+      offsetY: nativeEvent.clientY - centerY,
       overTower: null
     };
 
     diskEl.style.visibility = 'hidden';
-    setMessage('Holding disk ' + size + '. Drop it on a pillar.');
+    document.body.style.cursor = 'grabbing';
 
-    $(document).on('mousemove', onDragMove);
-    $(document).on('mouseup', onDragEnd);
+    setMessage('Holding disk ' + size + ' from Pillar ' + towerId + '. Drag it onto a pillar and release.');
+
+    document.addEventListener('pointermove', onDragMove);
+    document.addEventListener('pointerup', onDragEnd);
+    document.addEventListener('pointercancel', onDragCancel);
   }
 
   function towerUnderPoint(x, y) {
-    var el = document.elementFromPoint(x, y);
-    var towerEl = el ? el.closest('.tower') : null;
+    const el = document.elementFromPoint(x, y);
+    const towerEl = el ? el.closest('.tower') : null;
     return towerEl ? towerEl.getAttribute('data-tower') : null;
   }
 
   function onDragMove(e) {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.pointerId) return;
 
-    drag.ghost.style.left = e.clientX + 'px';
-    drag.ghost.style.top = e.clientY + 'px';
+    drag.ghost.style.left = (e.clientX - drag.offsetX) + 'px';
+    drag.ghost.style.top = (e.clientY - drag.offsetY) + 'px';
 
-    var towerId = towerUnderPoint(e.clientX, e.clientY);
+    const towerId = towerUnderPoint(e.clientX, e.clientY);
 
     if (towerId !== drag.overTower) {
-      $('.tower').removeClass('drag-over');
+      clearTowerHighlights();
       drag.overTower = towerId;
-      if (towerId) {
-        $('.tower[data-tower="' + towerId + '"]').addClass('drag-over');
+
+        if (towerId && towerId !== drag.fromTower) {
+        const targetTop = peek(towerId);
+        const valid = targetTop === null || drag.size < targetTop;
+        $('.tower[data-tower="' + towerId + '"]').addClass(valid ? 'drag-over' : 'drag-invalid');
       }
     }
   }
 
-  function onDragEnd(e) {
-    if (!drag) return;
+  function endDrag() {
+    document.removeEventListener('pointermove', onDragMove);
+    document.removeEventListener('pointerup', onDragEnd);
+    document.removeEventListener('pointercancel', onDragCancel);
 
-    $(document).off('mousemove', onDragMove);
-    $(document).off('mouseup', onDragEnd);
-
-    $('.tower').removeClass('drag-over');
+    clearTowerHighlights();
+    document.body.style.cursor = '';
     drag.ghost.remove();
     drag.diskEl.style.visibility = '';
+  }
 
-    var fromTower = drag.fromTower;
-    var toTower = drag.overTower;
+  function onDragEnd(e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+
+    const fromTower = drag.fromTower;
+    const toTower = drag.overTower;
+    endDrag();
     drag = null;
 
-    console.log('dropped', fromTower, '->', toTower);
+    console.log('drop', fromTower, '->', toTower);
 
     if (!toTower) {
       setMessage('Press and drag the top disk from a pillar to move it.');
@@ -175,19 +207,23 @@
     attemptMove(fromTower, toTower);
   }
 
-  $('.towers').on('mousedown', '.disk.is-top', function (e) {
-    var towerId = $(this).parent().attr('id').replace('disks-', '');
-    startDrag(e, towerId, this);
+  function onDragCancel(e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    endDrag();
+    drag = null;
+    setMessage('Move cancelled.');
+  }
+
+  $('.towers').on('pointerdown', '.disk.is-top', function (e) {
+    const towerId = $(this).parent().attr('id').replace('disks-', '');
+    startDrag(e.originalEvent, towerId, this);
   });
 
   $('#reset-btn, #play-again-btn').on('click', resetGame);
 
-  render();
+  $('#start-btn').on('click', function () {
+    $('#intro-overlay').prop('hidden', true);
+  });
 
-  // TODO: doesn't work on my phone at all (touch)
-  // TODO: disk jumps to the middle of the cursor when I grab it by the edge
-  // TODO: dropping on the same pillar counts as a move?? check
-  // TODO: can still drag after winning, I removed the check by accident
-  // TODO: let go of the mouse outside the window -> ghost gets stuck
-  // TODO: red highlight if the move isn't allowed
+  render();
 })();
