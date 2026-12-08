@@ -11,16 +11,20 @@
 
 | Intro screen | Start of a game |
 | :---- | :---- |
-| <img width="787" height="651" alt="image" src="https://github.com/user-attachments/assets/ae9364e1-fec7-4e0e-bda5-775178a579ab" />
-] | ![Start of a game](screenshots/02-start.png)![][image2] |
+| <img width="787" height="651" alt="image" src="https://github.com/user-attachments/assets/ae9364e1-fec7-4e0e-bda5-775178a579ab" /> | <img width="532" height="650" alt="image" src="https://github.com/user-attachments/assets/3568142b-97a5-4e45-9684-8bc469928348" />
+ |
 
 | Dragging (legal drop, gold) | Dragging (illegal drop, red) |
 | :---- | :---- |
-| ![Legal drop highlight](screenshots/03-dragging-valid.png)![][image3] | ![Illegal drop highlight](screenshots/04-dragging-invalid.png)![][image4] |
+| <img width="507" height="662" alt="image" src="https://github.com/user-attachments/assets/db82eb8b-2451-45c7-855c-d5c8a1191b83" />
+ | <img width="402" height="625" alt="image" src="https://github.com/user-attachments/assets/ce7271c2-778e-412e-9e80-df8c61e72ea9" />
+ |
 
 | Illegal move message | Solved in 7 moves |
 | :---- | :---- |
-| ![Illegal move message](screenshots/05-illegal-move-message.png)![][image5] | ![Solved](screenshots/06-solved.png)![][image6] |
+| <img width="392" height="627" alt="image" src="https://github.com/user-attachments/assets/5b7118c8-3aed-4952-9354-6f58dd7113fa" />
+ | <img width="431" height="650" alt="image" src="https://github.com/user-attachments/assets/49b1b2c7-a268-4631-b14d-1013ba592bb8" />
+ |
 
 ## Gameplay Instructions
 
