@@ -1,8 +1,10 @@
-// Tower of Hanoi
-// day 6 - pointer events (works on phone now!), highlights, intro screen
-
-// each pillar is an array (stack). last item = top disk
-// 3 = biggest, 1 = smallest
+// Tower of Hanoi — CC104 Game Project
+//
+// Data structure: each pillar (A, B, C) is a JavaScript array used as a
+// STACK. Index 0 is the bottom of the pillar; the LAST element is the
+// top disk — the only one that can legally be moved. Disk size is
+// stored as a number (3 = largest, 1 = smallest), so comparing two
+// numbers is how we enforce "never place a larger disk on a smaller one."
 
 (function () {
   const DISK_PIXEL_HEIGHT = 26;
@@ -25,7 +27,7 @@
   const $winBanner = $('#win-banner');
   const $finalMoves = $('#final-moves');
 
-  // look at the top disk of a pillar without removing it
+  // PEEK — look at the top disk of a pillar without removing it.
   function peek(towerId) {
     const stack = towers[towerId];
     return stack.length ? stack[stack.length - 1] : null;
@@ -64,7 +66,8 @@
     $('.tower').removeClass('drag-over drag-invalid');
   }
 
-  // move is only ok if the target is empty or its top disk is bigger
+  // Validation algorithm: a move is only legal if the destination pillar
+  // is empty, or its top disk is larger than the disk being moved.
   function attemptMove(fromId, toId) {
     const movingDisk = peek(fromId);
     const targetTop = peek(toId);
@@ -77,6 +80,7 @@
       return;
     }
 
+    // POP the disk off the source stack, PUSH it onto the destination stack.
     const disk = towers[fromId].pop();
     towers[toId].push(disk);
     moveCount++;
@@ -102,12 +106,15 @@
     moveCount = 0;
     gameWon = false;
     $winBanner.prop('hidden', true);
+    $('#intro-overlay').prop('hidden', false);
     setMessage('Press and drag the top disk from Pillar A to another pillar.');
     render();
   }
 
-  // ---- dragging, pointer events so mouse + touch both work ----
+  // ---- hold-and-drag movement, via Pointer Events (mouse, touch, and pen) ----
 
+  // Picking up a disk: remember where the drag started, hide the real disk,
+  // and drop in a floating "ghost" copy that tracks the pointer.
   function startDrag(nativeEvent, towerId, diskEl) {
     if (gameWon || drag) return;
 
@@ -152,6 +159,7 @@
     document.addEventListener('pointercancel', onDragCancel);
   }
 
+  // Which pillar (if any) is under a given point on screen.
   function towerUnderPoint(x, y) {
     const el = document.elementFromPoint(x, y);
     const towerEl = el ? el.closest('.tower') : null;
@@ -170,7 +178,10 @@
       clearTowerHighlights();
       drag.overTower = towerId;
 
-        if (towerId && towerId !== drag.fromTower) {
+      // Highlight the pillar under the pointer gold if dropping there would
+      // be legal, red if it wouldn't. Hovering back over the source pillar
+      // gets no highlight — releasing there just cancels the move.
+      if (towerId && towerId !== drag.fromTower) {
         const targetTop = peek(towerId);
         const valid = targetTop === null || drag.size < targetTop;
         $('.tower[data-tower="' + towerId + '"]').addClass(valid ? 'drag-over' : 'drag-invalid');
@@ -178,6 +189,7 @@
     }
   }
 
+  // Shared cleanup for a drag that is ending, however it ends.
   function endDrag() {
     document.removeEventListener('pointermove', onDragMove);
     document.removeEventListener('pointerup', onDragEnd);
@@ -197,9 +209,7 @@
     endDrag();
     drag = null;
 
-    console.log('drop', fromTower, '->', toTower);
-
-    if (!toTower) {
+    if (!toTower || toTower === fromTower) {
       setMessage('Press and drag the top disk from a pillar to move it.');
       return;
     }
@@ -214,6 +224,7 @@
     setMessage('Move cancelled.');
   }
 
+  // Delegated so it keeps working after render() rebuilds the disk elements.
   $('.towers').on('pointerdown', '.disk.is-top', function (e) {
     const towerId = $(this).parent().attr('id').replace('disks-', '');
     startDrag(e.originalEvent, towerId, this);
