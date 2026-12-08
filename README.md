@@ -11,8 +11,8 @@
 
 | Intro screen | Start of a game |
 | :---- | :---- |
-| ![Intro screen]![[<img width="787" height="651" alt="image" src="https://github.com/user-attachments/assets/ae9364e1-fec7-4e0e-bda5-775178a579ab" />
-]] | ![Start of a game](screenshots/02-start.png)![][image2] |
+| <img width="787" height="651" alt="image" src="https://github.com/user-attachments/assets/ae9364e1-fec7-4e0e-bda5-775178a579ab" />
+] | ![Start of a game](screenshots/02-start.png)![][image2] |
 
 | Dragging (legal drop, gold) | Dragging (illegal drop, red) |
 | :---- | :---- |
