@@ -11,3 +11,5 @@ Day 4: gave the game a full visual redesign (phone-frame look, scenery, new UI p
 Day 5: implemented Drag and drop. game on phone stil doesn't work and other noteable bugs. Overnight at a group member's house, decided to upload all files on one account.
 
 Day 6: Implemented a lot of stuff like an overlay, other additions are already in commit message for each file. Another Overnight session, upload on one account.
+
+Day 7:  Fixed the reset button to go back to intro, added credits and improved intro visuals. fixed visuals for phones specially small devices. A left over debug console was removed. All major bugs fixed.
