@@ -1,5 +1,3 @@
-<img width="730" height="636" alt="image" src="https://github.com/user-attachments/assets/1dda53d1-cd47-4c85-9ac7-f77584c1a0a3" /># Tower of Hanoi
-
 **CC104 Game Project** — a mobile-style, drag-and-drop Tower of Hanoi game built with HTML, CSS, and JavaScript (jQuery).
 
 ## Group Members
@@ -13,8 +11,7 @@
 
 | Intro screen | Start of a game |
 | :---- | :---- |
-| ![Intro screen](<img width="487" height="660" alt="image" src="https://github.com/user-attachments/assets/b232fa75-1069-42d2-b53d-57cd79525330" />
-)![][image1] | ![Start of a game](screenshots/02-start.png)![][image2] |
+| ![Intro screen]![][image1] | ![Start of a game](screenshots/02-start.png)![][image2] |
 
 | Dragging (legal drop, gold) | Dragging (illegal drop, red) |
 | :---- | :---- |
