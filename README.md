@@ -1,3 +1,22 @@
+# Tower of Anloy
+
+**Pangasinan State University — Bayambang Campus**
+**CC104 - Data Structures and Algorithm**
+**Group 8 — BSIT DA 2-1**
+
+| | |
+|---|---|
+| **Course** | CC104 - Data Structures and Algorithm |
+| **Section** | BSIT DA 2-1 |
+| **Group No.** | 8 |
+| **Members** | Camacho, Ferdinand C.; Baniqued, Ezekiel S.; Del Rosario, Mark Anthony P.; Cardenas, Jeshua DV. |
+| **Submitted to** | Jackson S. Soriano, MIT |
+| **Date** | December 14, 2026 |
+
+A mobile-style, drag-and-drop Tower of Hanoi game built with HTML, CSS, and JavaScript (jQuery).
+
+---
+
 **CC104 Game Project** — a mobile-style, drag-and-drop Tower of Hanoi game built with HTML, CSS, and JavaScript (jQuery).
 
 ## Group Members
